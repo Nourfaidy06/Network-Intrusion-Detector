@@ -1,5 +1,6 @@
 import sys
 import time
+import os
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QThread, QTimer, Signal
@@ -19,8 +20,14 @@ from store import Store
 from traffic import TrafficPage
 
 PROJECT_DIR = Path(__file__).resolve().parent
-LOGS = PROJECT_DIR / "logs"
-REPORTS = PROJECT_DIR / "reports"
+if os.name == "nt":
+    USER_DATA_DIR = Path(os.environ.get(
+        "LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "NIDS"
+else:
+    USER_DATA_DIR = Path(os.environ.get(
+        "XDG_DATA_HOME", Path.home() / ".local" / "share")) / "NIDS"
+LOGS = USER_DATA_DIR / "logs"
+REPORTS = USER_DATA_DIR / "reports"
 PAGES = ["Dashboard", "Alerts", "Traffic Monitor", "Reports", "Settings", "About"]
 APP_TITLE = "Network Intrusion Detection System"
 
@@ -212,7 +219,7 @@ class MainWindow(QMainWindow):
     # ---- capture --------------------------------------------------------
 
     def replay(self):
-        start_dir = self.settings.get("replay_dir") or str(PROJECT_DIR / "data")
+        start_dir = self.settings.get("replay_dir") or str(Path.home())
         path, _ = QFileDialog.getOpenFileName(
             self, "Open capture", start_dir, "Captures (*.pcap *.pcapng)")
         if path:
